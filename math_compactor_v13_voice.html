@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>Math Compactor</title>
+<style>
+  :root{
+    --bg:#07111f; --panel:#101d31; --panel2:#162844; --ink:#f7fbff;
+    --muted:#9fb7d7; --cyan:#46e8ff; --lime:#91ff6d; --gold:#ffd84d;
+    --red:#ff5775; --purple:#b879ff; --orange:#ff9b42;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:
+    radial-gradient(circle at 20% 10%,#183c65 0,#07111f 38%),
+    linear-gradient(#07111f,#030711);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  body{min-height:100vh;overflow-x:hidden}
+  button,input,select{font:inherit}
+  button{cursor:pointer}
+  .app{max-width:1180px;margin:auto;padding:14px 14px 40px}
+  .brand{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+  .logo{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,var(--cyan),var(--purple));
+    display:grid;place-items:center;font-weight:1000;color:#07111f;box-shadow:0 0 26px #46e8ff55}
+  h1,h2,h3,p{margin-top:0}
+  h1{font-size:clamp(26px,5vw,48px);margin:0;letter-spacing:.5px}
+  .tag{color:var(--muted);font-weight:700}
+  .screen{display:none}
+  .screen.active{display:block}
+  .panel{background:linear-gradient(180deg,#13233bcf,#0b1728e8);border:1px solid #355477;
+    border-radius:20px;padding:18px;box-shadow:0 12px 35px #0008}
+  .grid{display:grid;gap:14px}
+  .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .four{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .grow{flex:1}
+  label{font-weight:800;color:#dbeaff}
+  input,select{width:100%;background:#07111f;color:white;border:1px solid #48688d;border-radius:12px;padding:11px}
+  .btn{border:0;border-radius:14px;padding:12px 16px;font-weight:900;background:#284463;color:white;
+    box-shadow:inset 0 -3px 0 #0005,0 5px 14px #0005;min-height:46px}
+  .btn:hover{filter:brightness(1.15)}
+  .primary{background:linear-gradient(135deg,#20b7d2,#7364ff)}
+  .success{background:linear-gradient(135deg,#3bbf68,#68dc4f);color:#04160b}
+  .danger{background:linear-gradient(135deg,#d93c64,#ff694f)}
+  .gold{background:linear-gradient(135deg,#f0ba2e,#ffea67);color:#281900}
+  .small{font-size:13px;padding:8px 11px;min-height:36px}
+  .avatar-wrap{display:grid;place-items:center;min-height:250px}
+  .avatar{position:relative;width:128px;height:164px;filter:drop-shadow(0 15px 12px #0008)}
+  .head{position:absolute;left:35px;top:8px;width:58px;height:58px;border-radius:50%;background:var(--skin,#f1b77d);
+    border:4px solid #121a26;z-index:3}
+  .hair{position:absolute;left:33px;top:2px;width:62px;height:34px;border-radius:50% 50% 35% 35%;background:var(--hair,#38251d);z-index:4}
+  .hair.short{left:33px;top:2px;width:62px;height:34px;border-radius:50% 50% 35% 35%}
+  .hair.spiked{left:31px;top:-7px;width:66px;height:45px;border-radius:35% 35% 45% 45%;clip-path:polygon(0 72%,10% 34%,20% 58%,31% 8%,41% 52%,54% 0,64% 53%,78% 13%,86% 58%,100% 31%,95% 78%,50% 100%)}
+  .hair.buzzed{left:36px;top:8px;width:56px;height:23px;border-radius:55% 55% 25% 25%;opacity:.9}
+  .hair.messy{left:30px;top:-2px;width:68px;height:42px;border-radius:44% 56% 38% 45%;clip-path:polygon(0 64%,8% 31%,18% 47%,29% 12%,39% 42%,50% 18%,61% 44%,72% 11%,84% 42%,100% 23%,96% 81%,10% 92%)}
+  .hair.long{left:29px;top:1px;width:70px;height:75px;border-radius:50% 50% 42% 42%;z-index:2}
+  .hair.bald{display:none}
+  .eye{position:absolute;top:30px;width:7px;height:7px;background:#111;border-radius:50%;z-index:5}
+  .eye.l{left:50px}.eye.r{left:72px}
+  .body{position:absolute;left:24px;top:62px;width:80px;height:77px;border-radius:24px 24px 18px 18px;background:var(--shirt,#46e8ff);
+    border:4px solid #121a26}
+  .leg{position:absolute;top:131px;width:28px;height:31px;background:var(--pants,#33445f);border:4px solid #121a26}
+  .leg.l{left:32px}.leg.r{right:32px}
+  .avatar.shorts .leg{top:126px;height:18px}
+  .accessory-piece{display:none;position:absolute}
+  .avatar.acc-cape .cape{display:block;left:18px;top:65px;width:92px;height:82px;background:linear-gradient(#b51f3d,#651125);clip-path:polygon(12% 0,88% 0,100% 100%,50% 82%,0 100%);z-index:0;border:3px solid #121a26}
+  .avatar.acc-visor .visor{display:block;left:40px;top:28px;width:48px;height:13px;border-radius:10px;background:linear-gradient(90deg,#65edff,#5f7cff);border:3px solid #121a26;z-index:7;box-shadow:0 0 9px #46e8ff}
+  .avatar.acc-crown .crown{display:grid;place-items:center;left:39px;top:-18px;width:50px;height:29px;background:#ffd84d;color:#493500;font-weight:1000;font-size:16px;clip-path:polygon(0 100%,0 32%,22% 63%,36% 0,52% 59%,74% 5%,100% 38%,100% 100%);z-index:8}
+  .mode-card{position:relative;padding:16px;border-radius:18px;background:linear-gradient(180deg,#172a45,#0c1829);
+    border:1px solid #42678e;min-height:160px;display:flex;flex-direction:column}
+  .mode-card.locked{filter:grayscale(.8);opacity:.55}
+  .mode-card h3{font-size:21px;margin-bottom:6px}
+  .mode-card .icon{font-size:34px;margin-bottom:4px}
+  .mode-card .best{margin-top:auto;color:var(--gold);font-weight:900}
+  .mode-card button{margin-top:10px}
+  .level-buttons .btn{margin-top:0;padding:9px 6px}.level-buttons .btn:disabled{opacity:.38;cursor:not-allowed}
+  .badge{display:inline-block;border:1px solid #55759a;background:#0a1727;border-radius:999px;padding:5px 9px;
+    font-size:12px;font-weight:900;color:#c6ddfa}
+  .unlock{color:var(--lime)}
+  .hud{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .hud .stat{background:#0d1b2d;border:1px solid #355477;border-radius:12px;padding:8px;text-align:center}
+  .stat strong{display:block;font-size:20px}
+  .math-game-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:stretch}
+  #mathArena{position:relative;min-height:520px;overflow:hidden;border-radius:22px;border:2px solid #3b628c;
+    background:linear-gradient(#0f365b,#092139 55%,#102b21 55%,#07150f);box-shadow:inset 0 0 40px #0008;touch-action:none}
+  .compactor-wall{position:absolute;z-index:7;pointer-events:none;transition:none}
+  .compactor-wall.left,.compactor-wall.right{top:0;bottom:0;width:50%}
+  .compactor-wall.top,.compactor-wall.bottom{left:0;right:0;height:50%}
+  .compactor-wall.left{left:-48%}.compactor-wall.right{right:-48%}
+  .compactor-wall.top{top:-48%}.compactor-wall.bottom{bottom:-48%}
+  .wall-inner{position:absolute;inset:0;box-shadow:inset 0 0 28px #0008,0 0 30px #0008}
+  .wall-plain .wall-inner{background:linear-gradient(90deg,#697789,#aab7c5 55%,#687687)}
+  .wall-brick .wall-inner{background:
+      linear-gradient(#0000 0 46%,#6b2c23 47% 53%,#0000 54%) 0 0/100% 42px,
+      linear-gradient(90deg,#0000 0 46%,#6b2c23 47% 53%,#0000 54%) 0 0/84px 42px,#a94d3c}
+  .wall-concrete .wall-inner{background:
+      radial-gradient(circle at 20% 25%,#8b8b8b 0 2px,transparent 3px),
+      radial-gradient(circle at 70% 60%,#727272 0 2px,transparent 3px),
+      linear-gradient(90deg,#676767,#a3a3a3,#676767)}
+  .wall-fire .wall-inner{background:linear-gradient(90deg,#5d0b00,#b52200 40%,#ff7a00 70%,#ffd43b)}
+  .wall-fire .wall-inner:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 20px,#ffcf3055 21px 28px,transparent 29px 42px)}
+  .wall-spikes .wall-inner{background:linear-gradient(90deg,#384557,#718197)}
+  .wall-spikes.left .wall-inner:after,.wall-spikes.right .wall-inner:after{content:"";position:absolute;top:0;bottom:0;width:46px;background:repeating-linear-gradient(180deg,#d9e1e8 0 20px,#7b8793 21px 24px,#d9e1e8 25px 45px);clip-path:polygon(100% 0,0 50%,100% 100%)}
+  .wall-spikes.left .wall-inner:after{right:-42px}.wall-spikes.right .wall-inner:after{left:-42px;transform:scaleX(-1)}
+  .wall-spikes.top .wall-inner:after,.wall-spikes.bottom .wall-inner:after{content:"";position:absolute;left:0;right:0;height:46px;background:repeating-linear-gradient(90deg,#d9e1e8 0 20px,#7b8793 21px 24px,#d9e1e8 25px 45px);clip-path:polygon(0 100%,50% 0,100% 100%)}
+  .wall-spikes.top .wall-inner:after{bottom:-42px}.wall-spikes.bottom .wall-inner:after{top:-42px;transform:scaleY(-1)}
+  .math-player{position:absolute;left:50%;top:50%;width:54px;height:72px;transform:translate(-50%,-50%);z-index:9;filter:drop-shadow(0 7px 8px #0009)}
+  .math-player .p-head{position:absolute;left:15px;top:2px;width:26px;height:26px;border-radius:50%;background:var(--skin,#f1b77d);border:3px solid #111}
+  .math-player .p-hair{position:absolute;left:13px;top:-1px;width:30px;height:16px;background:var(--hair,#38251d);border-radius:50% 50% 35% 35%;z-index:2}
+  .math-player .p-body{position:absolute;left:9px;top:27px;width:38px;height:32px;border-radius:12px;background:var(--shirt,#46e8ff);border:3px solid #111}
+  .math-player .p-leg{position:absolute;top:55px;width:13px;height:17px;background:var(--pants,#33445f);border:3px solid #111}
+  .math-player .p-leg.l{left:13px}.math-player .p-leg.r{right:13px}
+  .math-player.shorts .p-leg{top:53px;height:10px}
+  .math-player .p-cape,.math-player .p-visor,.math-player .p-crown{display:none;position:absolute}
+  .math-player.acc-cape .p-cape{display:block;left:5px;top:29px;width:46px;height:38px;background:#9f1d38;clip-path:polygon(10% 0,90% 0,100% 100%,50% 82%,0 100%);z-index:-1}
+  .math-player.acc-visor .p-visor{display:block;left:17px;top:12px;width:22px;height:7px;border-radius:5px;background:#65edff;border:2px solid #111;z-index:4}
+  .math-player.acc-crown .p-crown{display:grid;place-items:center;left:17px;top:-11px;width:22px;height:14px;background:#ffd84d;color:#493500;font-size:8px;font-weight:1000;clip-path:polygon(0 100%,0 35%,22% 65%,38% 0,53% 60%,74% 4%,100% 38%,100% 100%);z-index:4}
+  .problem-side{background:#07111fe8;border:2px solid #6da8df;border-radius:22px;padding:18px;text-align:center;box-shadow:0 18px 40px #0009;display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .problem-side .problem{font-size:clamp(34px,6vw,64px)}
+  .math-touch{display:grid;grid-template-columns:58px 58px 58px;grid-template-rows:48px 48px;gap:5px;justify-content:center;margin-top:12px}
+  .math-touch button{border:0;border-radius:10px;background:#233c59;color:white;font-weight:900}
+  .math-touch .up{grid-column:2}.math-touch .left{grid-column:1;grid-row:2}.math-touch .down{grid-column:2;grid-row:2}.math-touch .right{grid-column:3;grid-row:2}
+  .arena-layer{position:absolute;inset:0;pointer-events:none}
+  .mountains{background:
+    linear-gradient(135deg,transparent 0 37%,#173a57 38% 50%,transparent 51%) 0 20%/220px 150px repeat-x,
+    linear-gradient(45deg,transparent 0 37%,#244b6c 38% 50%,transparent 51%) 100px 15%/240px 160px repeat-x;
+    opacity:.65}
+  .factory{background:
+    repeating-linear-gradient(90deg,#17202c 0 55px,#273747 55px 80px,#17202c 80px 145px) bottom/100% 38% no-repeat}
+  .lava{background:linear-gradient(transparent 0 70%,#4c1607 70%),repeating-linear-gradient(100deg,#ff4b18 0 20px,#ffb321 20px 35px,#ce2f0a 35px 50px);opacity:.65}
+  .space{background:radial-gradient(circle,#fff 0 1px,transparent 2px) 0 0/45px 45px,
+    radial-gradient(circle,#79dcff 0 1px,transparent 2px) 10px 18px/63px 63px,linear-gradient(#050817,#10153a)}
+  .problem-box{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(92%,600px);
+    background:#07111fe8;border:2px solid #6da8df;border-radius:22px;padding:22px;text-align:center;box-shadow:0 18px 40px #0009}
+  .problem{font-weight:1000;font-size:clamp(38px,9vw,74px);letter-spacing:2px;margin:6px}
+  .answer{display:flex;gap:10px;justify-content:center;align-items:center}
+  .answer input{max-width:220px;text-align:center;font-size:32px;font-weight:900}
+  .timerbar{height:12px;background:#06101c;border-radius:20px;overflow:hidden;border:1px solid #385675;margin:12px 0}
+  .timerfill{height:100%;width:100%;background:linear-gradient(90deg,var(--red),var(--gold),var(--lime));transition:width .1s linear}
+  .feedback{min-height:28px;font-weight:1000;font-size:20px}
+  .correct{color:var(--lime)} .wrong{color:var(--red)}
+  .progress{height:16px;background:#06101c;border:1px solid #355477;border-radius:999px;overflow:hidden}
+  .progress>div{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));width:0}
+  .combat-layout{display:grid;grid-template-columns:1fr 300px;gap:12px}
+  #combatCanvas{display:block;width:100%;height:auto;max-height:72vh;background:#08141d;border-radius:18px;border:2px solid #3f678c;touch-action:none}
+  .side{display:flex;flex-direction:column;gap:10px}
+  .weapon{border:1px solid #42678e;background:#0b1828;border-radius:14px;padding:10px}
+  .weapon.active{outline:2px solid var(--gold);background:#25304a}
+  .weapon.locked{opacity:.45}
+  .touchpad{display:grid;grid-template-columns:70px 70px 70px;grid-template-rows:56px 56px 56px;gap:4px;justify-content:center}
+  .touchpad button{font-size:22px;border:0;border-radius:12px;background:#233c59;color:white}
+  .touchpad .up{grid-column:2}.touchpad .left{grid-column:1;grid-row:2}.touchpad .down{grid-column:2;grid-row:2}.touchpad .right{grid-column:3;grid-row:2}
+  .touchpad .fire{grid-column:1/4;grid-row:3;background:#a23a58;font-size:16px;font-weight:900}
+  .report{background:#fff;color:#18202b;border-radius:18px;padding:18px}
+  .report table{width:100%;border-collapse:collapse}
+  .report td,.report th{padding:8px;border-bottom:1px solid #cfd6df;text-align:left}
+  .stars{color:#ffc928;font-size:28px;letter-spacing:4px}
+  .hidden{display:none!important}
+  @media(max-width:800px){
+    .two,.three,.four{grid-template-columns:1fr}
+    .hud{grid-template-columns:repeat(2,1fr)}
+    .combat-layout{grid-template-columns:1fr}
+    .math-game-layout{grid-template-columns:1fr}
+    #mathArena{min-height:430px}
+  }
+  @media(max-width:500px){
+    .app{padding:8px 8px 28px}
+    .panel{padding:12px;border-radius:15px}
+    .brand .logo{width:42px;height:42px}
+    .problem-box{padding:14px}
+    #mathArena{min-height:560px}
+  }
+
+/* ===== PHONE / TABLET / TOUCH RESPONSIVE SUPPORT ===== */
+html,body{
+  width:100%;
+  max-width:100%;
+  overflow-x:hidden;
+  -webkit-text-size-adjust:100%;
+  touch-action:manipulation;
+}
+body{
+  min-height:100dvh;
+  padding-left:env(safe-area-inset-left);
+  padding-right:env(safe-area-inset-right);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+button,input,select{
+  font-size:16px; /* prevents iPhone auto-zoom */
+}
+button{
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+canvas{
+  display:block;
+  max-width:100%;
+  height:auto;
+  touch-action:none;
+}
+.screen{
+  width:100%;
+  max-width:1180px;
+  margin:0 auto;
+  box-sizing:border-box;
+}
+.panel,.mode-card,.card{
+  max-width:100%;
+  box-sizing:border-box;
+}
+.row{
+  flex-wrap:wrap;
+}
+#modeGrid{
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+}
+#combatCanvas{
+  width:100%;
+  max-width:100%;max-width:850px;
+  aspect-ratio:850/560;
+  height:auto;
+  margin:0 auto;
+}
+#arenaVisual{
+  width:100%;
+  max-width:100%;
+}
+.math-layout,.game-layout,.arena-wrap{
+  min-width:0;
+}
+#answerInput{
+  min-height:48px;
+}
+.touch-controls,.mobile-controls,.combat-controls{
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:none;
+}
+.touch-controls button,
+.mobile-controls button,
+.combat-controls button,
+.dpad button{
+  min-width:54px;
+  min-height:54px;
+  font-size:20px;
+  touch-action:none;
+}
+
+/* Tablet */
+@media (max-width: 900px){
+  body{padding-top:8px}
+  .screen{padding:10px}
+  .math-layout,.game-layout{
+    grid-template-columns:1fr !important;
+    display:grid;
+    gap:12px;
+  }
+  #arenaVisual{
+    min-height:360px;
+  }
+  .mode-card{
+    min-height:0;
+  }
+  #modeGrid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  .row > .grow{
+    flex-basis:100%;
+  }
+  .hud{
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .hud > *{
+    flex:1 1 auto;
+  }
+}
+
+/* Phones */
+@media (max-width: 600px){
+  body{
+    padding-top:max(6px,env(safe-area-inset-top));
+    padding-bottom:max(12px,env(safe-area-inset-bottom));
+  }
+  .screen{
+    padding:8px;
+  }
+  h1{font-size:clamp(25px,8vw,36px)}
+  h2{font-size:clamp(21px,6vw,30px)}
+  h3{font-size:18px}
+  .tag,.best,p{font-size:14px}
+  .btn{
+    min-height:46px;
+    padding:10px 12px;
+    white-space:normal;
+  }
+  #modeGrid{
+    grid-template-columns:1fr;
+  }
+  .level-buttons{
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  }
+  .level-buttons .btn{
+    font-size:14px;
+    padding:9px 4px;
+  }
+  #arenaVisual{
+    min-height:300px;
+    height:min(52vh,420px);
+  }
+  #problem{
+    font-size:clamp(34px,12vw,64px) !important;
+    line-height:1.05;
+  }
+  #answerInput{
+    width:100%;
+    max-width:none;
+    font-size:28px;
+    min-height:58px;
+    box-sizing:border-box;
+  }
+  .answer-area,.question-panel{
+    width:100%;
+    box-sizing:border-box;
+  }
+  .hud{
+    font-size:13px;
+  }
+  .touch-controls,.mobile-controls{
+    position:relative !important;
+    inset:auto !important;
+    width:100%;
+    max-width:360px;
+    margin:8px auto 0;
+    display:grid !important;
+    grid-template-columns:repeat(3,1fr);
+    gap:7px;
+    z-index:20;
+  }
+  .touch-controls button,
+  .mobile-controls button{
+    width:100%;
+    min-height:56px;
+    margin:0 !important;
+  }
+  #combatCanvas{
+    width:100%;
+    height:auto;
+  }
+  .combat-shell,.combat-wrap{
+    width:100%;
+    overflow:hidden;
+  }
+  .combat-controls{
+    width:100%;
+    max-width:430px;
+    margin:8px auto 0;
+  }
+  .dpad{
+    display:grid !important;
+    grid-template-columns:repeat(3,1fr);
+    grid-template-rows:repeat(3,54px);
+    gap:5px;
+    width:min(240px,70vw);
+    margin:8px auto;
+  }
+  .dpad button{
+    min-width:0;
+    width:100%;
+    height:54px;
+    font-size:24px;
+  }
+  .weapon-buttons{
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+  }
+  .weapon-buttons button{
+    min-height:46px;
+    font-size:13px;
+    padding:7px;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 390px){
+  .screen{padding:6px}
+  #arenaVisual{min-height:260px;height:46vh}
+  .level-buttons .btn{font-size:12px}
+  .btn{font-size:14px}
+  .dpad{width:min(215px,76vw)}
+}
+
+/* Landscape phones: keep controls reachable by allowing vertical scroll. */
+@media (max-height: 500px) and (orientation: landscape){
+  body{
+    overflow-y:auto;
+  }
+  .screen{
+    min-height:auto;
+  }
+  #arenaVisual{
+    height:70vh;
+    min-height:250px;
+  }
+  #combatCanvas{
+    max-height:68vh;
+    width:auto;
+    max-width:100%;
+    margin:0 auto;
+  }
+}
+
+
+/* ===== AUTOMATIC VOICE ANSWER ===== */
+.voice-status{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  margin-top:8px;
+  padding:7px 10px;
+  border-radius:999px;
+  background:#0b2230;
+  border:1px solid #2e708c;
+  font-size:13px;
+  font-weight:700;
+}
+.voice-dot{
+  width:9px;height:9px;border-radius:50%;
+  background:#7a8790;
+  box-shadow:0 0 0 0 rgba(255,255,255,0);
+}
+.voice-status.listening .voice-dot{
+  background:#69ff8d;
+  animation:voicePulse 1s infinite;
+}
+.voice-status.unsupported .voice-dot{
+  background:#ffb24d;
+}
+@keyframes voicePulse{
+  0%{box-shadow:0 0 0 0 rgba(105,255,141,.55)}
+  70%{box-shadow:0 0 0 8px rgba(105,255,141,0)}
+  100%{box-shadow:0 0 0 0 rgba(105,255,141,0)}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="brand">
+    <div class="logo">MC</div>
+    <div><h1>MATH COMPACTOR</h1><div class="tag">Crush facts. Unlock gear. Defeat the Glitch.</div></div>
+  </div>
+
+  <section id="customize" class="screen active">
+    <div class="panel grid two">
+      <div>
+        <h2>Build Your Compactor Hero</h2>
+        <p class="tag">Your hero and progress are saved on this device.</p>
+        <div class="grid two">
+          <div><label>Player Name</label><input id="playerName" maxlength="18" value="Player 1"></div>
+          <div><label>Hero Class</label><select id="heroClass">
+            <option>Fact Fighter</option><option>Number Ninja</option><option>Math Mage</option><option>Equation Ranger</option>
+          </select></div>
+          <div><label>Skin</label><select id="skin">
+            <option value="#f1b77d">Warm</option><option value="#8f5d3f">Deep</option><option value="#d89b70">Tan</option><option value="#f3d2b4">Light</option><option value="#6ec5d3">Robot Blue</option>
+          </select></div>
+          <div><label>Hair Color</label><select id="hair">
+            <option value="#38251d">Brown</option><option value="#111111">Black</option><option value="#e6bd55">Blonde</option><option value="#a83e31">Red</option><option value="#7b4fc7">Purple</option>
+          </select></div>
+          <div><label>Hair Style</label><select id="hairStyle">
+            <option value="short">Short</option>
+            <option value="spiked">Spiked</option>
+            <option value="buzzed">Buzzed</option>
+            <option value="messy">Messy</option>
+            <option value="long">Long</option>
+            <option value="bald">Bald</option>
+          </select></div>
+          <div><label>Shirt</label><select id="shirt">
+            <option value="#46e8ff">Cyan</option><option value="#91ff6d">Green</option><option value="#ff5775">Red</option><option value="#b879ff">Purple</option><option value="#ffd84d">Gold</option>
+          </select></div>
+          <div><label>Bottom Style</label><select id="bottomStyle">
+            <option value="pants">Pants</option>
+            <option value="shorts">Shorts</option>
+          </select></div>
+          <div><label>Bottom Color</label><select id="pants">
+            <option value="#33445f">Steel Blue</option>
+            <option value="#121212">Black</option>
+            <option value="#405c27">Forest Green</option>
+            <option value="#5f365f">Plum</option>
+            <option value="#2e67b1">Royal Blue</option>
+            <option value="#c43838">Red</option>
+            <option value="#e6d05b">Yellow</option>
+            <option value="#f2f2f2">White</option>
+            <option value="#e77ea8">Pink</option>
+          </select></div>
+          <div><label>Accessory</label><select id="accessory">
+            <option value="none">None</option><option value="cape">Cape</option><option value="visor">Visor</option><option value="crown">Math Crown</option>
+          </select></div>
+        </div>
+        <div class="row" style="margin-top:16px">
+          <button class="btn primary grow" onclick="saveHeroAndContinue()">Enter Math Compactor</button>
+          <button class="btn" onclick="resetSave()">Reset Save</button>
+        </div>
+      </div>
+      <div class="avatar-wrap">
+        <div>
+          <div id="avatar" class="avatar">
+            <div class="cape accessory-piece"></div>
+            <div class="hair"></div><div class="head"></div><div class="eye l"></div><div class="eye r"></div>
+            <div class="visor accessory-piece"></div>
+            <div class="crown accessory-piece">∑</div>
+            <div class="body"></div><div class="leg l"></div><div class="leg r"></div>
+          </div>
+          <div style="text-align:center;margin-top:12px">
+            <span class="badge" id="heroPreview">Fact Fighter</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="modes" class="screen">
+    <div class="panel">
+      <div class="row"><div class="grow"><h2>Select Game Mode</h2><p class="tag">Progress through Levels 1, 2, and 3. Complete Level 3 to unlock that category's Secret Level and advance the progression tree.</p></div>
+        <button class="btn small" onclick="showScreen('customize')">Customize</button>
+      </div>
+      <div id="modeGrid" class="grid three"></div>
+    </div>
+  </section>
+
+  <section id="math" class="screen">
+    <div class="panel">
+      <div class="hud">
+        <div class="stat">Mode<strong id="hudMode">Addition</strong></div>
+        <div class="stat">Level<strong id="hudLevel">1</strong></div>
+        <div class="stat">Score<strong id="hudScore">0</strong></div>
+        <div class="stat">Correct<strong id="hudCorrect">0/0</strong></div>
+        <div class="stat">Streak<strong id="hudStreak">0</strong></div>
+      </div>
+      <div class="math-game-layout">
+        <div id="mathArena">
+          <div id="arenaVisual" class="arena-layer mountains"></div>
+          <div id="wallLeft" class="compactor-wall left wall-plain"><div class="wall-inner"></div></div>
+          <div id="wallRight" class="compactor-wall right wall-plain"><div class="wall-inner"></div></div>
+          <div id="wallTop" class="compactor-wall top wall-plain"><div class="wall-inner"></div></div>
+          <div id="wallBottom" class="compactor-wall bottom wall-plain"><div class="wall-inner"></div></div>
+          <div id="mathPlayer" class="math-player">
+            <div class="p-cape"></div><div class="p-hair"></div><div class="p-head"></div><div class="p-visor"></div><div class="p-crown">∑</div>
+            <div class="p-body"></div><div class="p-leg l"></div><div class="p-leg r"></div>
+          </div>
+        </div>
+        <div class="problem-side">
+          <div class="badge" id="difficultyLabel">Starter</div>
+          <div class="problem" id="problem">2 + 2</div>
+          <div class="timerbar hidden"><div id="timerFill" class="timerfill"></div></div>
+          <div class="answer">
+            <input id="answerInput" inputmode="numeric" pattern="[0-9-]*" placeholder="?">
+<div id="voiceStatus" class="voice-status"><span class="voice-dot"></span><span id="voiceStatusText">Voice answer ready</span></div>
+            <button class="btn success" onclick="submitAnswer()">COMPACT!</button>
+          </div>
+          <div id="feedback" class="feedback"></div>
+          <div style="margin-top:10px" class="progress"><div id="questionProgress"></div></div>
+          <p class="tag" style="margin:8px 0 0">Move with WASD / arrow keys. Solve the fact before the walls close!</p>
+          <div class="math-touch">
+            <button class="up" data-math-key="ArrowUp">▲</button>
+            <button class="left" data-math-key="ArrowLeft">◀</button>
+            <button class="down" data-math-key="ArrowDown">▼</button>
+            <button class="right" data-math-key="ArrowRight">▶</button>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" onclick="endMathEarly()">Quit Level</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" class="screen">
+    <div class="panel">
+      <h2 id="resultTitle">Level Complete!</h2>
+      <div class="grid two">
+        <div>
+          <div class="stars" id="stars">★★★</div>
+          <h3 id="accuracyText">Accuracy: 100%</h3>
+          <p id="resultSummary" class="tag"></p>
+          <div id="unlockMessage"></div>
+          <div class="row">
+            <button class="btn success" onclick="replayMode()">Play Again</button>
+            <button class="btn primary" onclick="showModes()">Mode Select</button>
+          </div>
+        </div>
+        <div class="report">
+          <h3>Teacher Score Card</h3>
+          <table>
+            <tr><th>Player</th><td id="rPlayer"></td></tr>
+            <tr><th>Mode</th><td id="rMode"></td></tr>
+            <tr><th>Difficulty</th><td id="rDiff"></td></tr>
+            <tr><th>Score</th><td id="rScore"></td></tr>
+            <tr><th>Accuracy</th><td id="rAcc"></td></tr>
+            <tr><th>Best Score</th><td id="rBest"></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="armory" class="screen">
+    <div class="panel">
+      <div class="row"><div class="grow"><h2>Secret Level Arena</h2><p class="tag">Survive 5 waves and defeat the final boss to beat the Secret Level. Victory earns a permanent Time Shield for that math category.</p></div>
+      <button class="btn" onclick="showModes()">Back to Level Select</button></div>
+      <div id="weaponList" class="grid four" style="margin-bottom:14px"></div>
+      <div id="arenaLocked" class="panel" style="text-align:center">
+        <h3>Secret Level Locked</h3><p class="tag">Reach 90% or better on Level 3 in a category to unlock its Secret Level.</p>
+      </div>
+      <div id="combatArea" class="combat-layout hidden">
+        <div><canvas id="combatCanvas" width="850" height="560"></canvas></div>
+        <div class="side">
+          <div class="panel">
+            <h3 id="combatTitle">Wave 1</h3>
+            <p class="tag">Move with WASD/arrow keys. Aim with mouse/touch. Click, Space, or FIRE to attack.</p>
+            <div>HP <strong id="playerHp">100</strong></div>
+            <div>Enemies <strong id="enemyCount">0</strong></div>
+            <div>Combat Score <strong id="combatScore">0</strong></div>
+          </div>
+          <div id="combatWeaponButtons"></div>
+          <div class="touchpad">
+            <button class="up" data-key="ArrowUp">▲</button>
+            <button class="left" data-key="ArrowLeft">◀</button>
+            <button class="down" data-key="ArrowDown">▼</button>
+            <button class="right" data-key="ArrowRight">▶</button>
+            <button class="fire" id="touchFire">FIRE / ATTACK</button>
+          </div>
+          <button class="btn success" onclick="startCombat()">Start / Restart Arena</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const MODES = {
+ add:{name:'Addition',icon:'➕',ops:['+'],weapon:'Sword',weaponIcon:'⚔️',color:'#91ff6d'},
+ sub:{name:'Subtraction',icon:'➖',ops:['-'],weapon:'Magic Staff',weaponIcon:'✨',color:'#b879ff'},
+ mul:{name:'Multiplication',icon:'✖️',ops:['×'],weapon:'Bazooka',weaponIcon:'💥',color:'#ff9b42'},
+ div:{name:'Division',icon:'➗',ops:['÷'],weapon:'Flamethrower',weaponIcon:'🔥',color:'#ff5775'},
+ addsub:{name:'Addition + Subtraction',icon:'➕➖',ops:['+','-'],weapon:'Twin Blades',weaponIcon:'🗡️',color:'#46e8ff',bonus:true},
+ muldiv:{name:'Multiplication + Division',icon:'✖️➗',ops:['×','÷'],weapon:'Plasma Cannon',weaponIcon:'🔵',color:'#ffd84d',bonus:true},
+ all:{name:'EVERYTHING',icon:'⚡',ops:['+','-','×','÷'],weapon:'CALCULIZER',weaponIcon:'⚡',color:'#ffffff',bonus:true}
+};
+const DIFF_NAMES=['','Level 1','Level 2','Level 3'];
+let save = JSON.parse(localStorage.getItem('mathCompactorSave')||'null') || {
+ hero:{name:'Player 1',heroClass:'Fact Fighter',skin:'#f1b77d',hair:'#38251d',hairStyle:'short',shirt:'#46e8ff',pants:'#33445f',bottomStyle:'pants',accessory:'none'},
+ best:{}, proficiency:{}, unlockedWeapons:{}, bonusUnlocked:{}, secretUnlocked:{}, powerups:{}, level3Completed:{}, maxDifficulty:{}, combatBest:0
+};
+if(!save.bonusUnlocked) save.bonusUnlocked={};
+if(!save.secretUnlocked) save.secretUnlocked={};
+if(!save.powerups) save.powerups={};
+if(!save.level3Completed) save.level3Completed={};
+for(const k in MODES){ if(!save.best[k]) save.best[k]=0; if(!save.proficiency[k]) save.proficiency[k]=0; if(!save.maxDifficulty[k]) save.maxDifficulty[k]=1; if(save.bonusUnlocked[k]===undefined) save.bonusUnlocked[k]=false; if(save.secretUnlocked[k]===undefined) save.secretUnlocked[k]=!!save.bonusUnlocked[k]; if(save.powerups[k]===undefined) save.powerups[k]=false; if(save.level3Completed[k]===undefined) save.level3Completed[k]=!!save.secretUnlocked[k]; }
+let session={mode:'add',level:1,q:0,total:12,correct:0,score:0,streak:0,current:null,timeLeft:0,maxTime:10,timer:null,px:50,py:50};
+let combat=null, keys={}, aim={x:700,y:280};
+
+function persist(){localStorage.setItem('mathCompactorSave',JSON.stringify(save))}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
+function loadHeroUI(){
+ const h=save.hero; if(!h.hairStyle) h.hairStyle='short'; if(!h.bottomStyle) h.bottomStyle='pants';
+ ['playerName','heroClass','skin','hair','hairStyle','shirt','pants','bottomStyle','accessory'].forEach(id=>{
+  const el=document.getElementById(id); const key=id==='playerName'?'name':id; if(el && h[key]!=null) el.value=h[key];
+ });
+ updateAvatar();
+}
+function updateAvatar(){
+ const skin=document.getElementById('skin').value,hair=document.getElementById('hair').value,shirt=document.getElementById('shirt').value,pants=document.getElementById('pants').value,style=document.getElementById('hairStyle').value,bottom=document.getElementById('bottomStyle').value,acc=document.getElementById('accessory').value;
+ const a=document.getElementById('avatar');
+ a.style.setProperty('--skin',skin);a.style.setProperty('--hair',hair);a.style.setProperty('--shirt',shirt);a.style.setProperty('--pants',pants);
+ a.className='avatar '+(bottom==='shorts'?'shorts ':'')+(acc!=='none'?'acc-'+acc:'');
+ const hairEl=a.querySelector('.hair');hairEl.className='hair '+style;
+ updateMathPlayerLook();
+ document.getElementById('heroPreview').textContent=document.getElementById('heroClass').value+' • '+style+' hair • '+bottom+' • '+acc;
+}
+document.querySelectorAll('#customize select,#customize input').forEach(e=>e.addEventListener('input',updateAvatar));
+
+function saveHeroAndContinue(){
+ save.hero={name:document.getElementById('playerName').value||'Player 1',heroClass:document.getElementById('heroClass').value,
+ skin:document.getElementById('skin').value,hair:document.getElementById('hair').value,hairStyle:document.getElementById('hairStyle').value,shirt:document.getElementById('shirt').value,pants:document.getElementById('pants').value,bottomStyle:document.getElementById('bottomStyle').value,accessory:document.getElementById('accessory').value};
+ persist();showModes();
+}
+function resetSave(){if(confirm('Erase Math Compactor scores and unlocks?')){localStorage.removeItem('mathCompactorSave');location.reload()}}
+function isModeUnlocked(k){
+ if(k==='add'||k==='sub'||k==='mul'||k==='div') return true;
+
+ if(k==='addsub'){
+   return !!save.level3Completed.add && !!save.level3Completed.sub;
+ }
+
+ if(k==='muldiv'){
+   return !!save.level3Completed.mul && !!save.level3Completed.div;
+ }
+
+ if(k==='all'){
+   return !!save.level3Completed.addsub && !!save.level3Completed.muldiv;
+ }
+
+ return false;
+}
+function showModes(){renderModes();showScreen('modes')}
+function renderModes(){
+ const g=document.getElementById('modeGrid');g.innerHTML='';
+
+ Object.entries(MODES).forEach(([k,m])=>{
+  const modeLocked=!isModeUnlocked(k);
+  const maxLvl=Math.min(3,save.maxDifficulty[k]||1);
+  const secretOn=!!save.secretUnlocked[k];
+
+  let req='';
+  if(k==='addsub')req='Unlock by completing Level 3 in Addition and Subtraction.';
+  if(k==='muldiv')req='Unlock by completing Level 3 in Multiplication and Division.';
+  if(k==='all')req='Unlock by completing Level 3 in both combined categories.';
+
+  const d=document.createElement('div');
+  d.className='mode-card'+(modeLocked?' locked':'');
+  d.innerHTML=`
+    <div class="icon">${m.icon}</div>
+    <h3>${m.name}</h3>
+    <div class="tag">${modeLocked?req:'Score 90% or better to advance.'}</div>
+    <div class="best">High Score: ${save.best[k]||0}</div>
+
+    <div class="level-buttons" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">
+      <button class="btn small ${!modeLocked&&maxLvl>=1?'primary':''}" ${modeLocked||maxLvl<1?'disabled':''} onclick="startMath('${k}',1)">Level 1</button>
+      <button class="btn small ${!modeLocked&&maxLvl>=2?'primary':''}" ${modeLocked||maxLvl<2?'disabled':''} onclick="startMath('${k}',2)">Level 2</button>
+      <button class="btn small ${!modeLocked&&maxLvl>=3?'primary':''}" ${modeLocked||maxLvl<3?'disabled':''} onclick="startMath('${k}',3)">Level 3</button>
+    </div>
+
+    ${secretOn
+      ?`<button class="btn gold" style="margin-top:9px" onclick="openSecretFor('${k}')">🔓 ${m.name} Secret Level</button>
+        ${save.powerups[k]
+          ?`<div class="tag" style="margin-top:8px;color:#8dffb3"><strong>🛡️ TIME SHIELD EARNED:</strong> +2 seconds per question</div>`
+          :`<div class="tag" style="margin-top:8px">🏆 Beat all 5 waves to earn a Math Compactor power-up.</div>`}`
+      :`<div class="tag" style="margin-top:10px">🔒 Secret Level — complete Level 3</div>`}
+  `;
+  g.appendChild(d);
+ });
+}
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function problemFor(op,lvl){
+ let a,b,ans;
+
+ // Flash-card fact ranges. The facts only increase slightly in difficulty.
+ // Most of the level difficulty comes from the compactor moving faster.
+ if(op==='+'){
+   // Traditional addition facts: single-digit addends.
+   // Level progression changes the mix, not the type of computation.
+   const max=[0,7,9,9][lvl]||9;
+   a=rand(0,max); b=rand(0,max); ans=a+b;
+ }
+ if(op==='-'){
+   // Traditional subtraction facts with answers from 0–9.
+   const maxAnswer=[0,7,9,9][lvl]||9;
+   b=rand(0,9);
+   ans=rand(0,maxAnswer);
+   a=b+ans;
+   // Keep the starting number in a typical flash-card range.
+   if(a>18){a=18;ans=a-b}
+ }
+ if(op==='×'){
+   // Standard multiplication-table facts.
+   const max=[0,5,10,12][lvl]||10;
+   a=rand(0,max); b=rand(0,max); ans=a*b;
+ }
+ if(op==='÷'){
+   // Matching basic division facts; always whole-number answers.
+   const max=[0,5,10,12][lvl]||10;
+   b=rand(1,max);
+   ans=rand(0,max);
+   a=b*ans;
+ }
+ return {a,b,op,ans};
+}
+function startMath(k,level=1){
+ const maxUnlocked=Math.min(3,save.maxDifficulty[k]||1);
+ level=Math.max(1,Math.min(3,Number(level)||1));
+ if(level>maxUnlocked)return;
+ session.mode=k;
+ session.level=level;
+ session.q=0;session.total=12;session.correct=0;session.score=0;session.streak=0;
+ showScreen('math');setupArena();nextQuestion();
+}
+function setupArena(){
+ const v=document.getElementById('arenaVisual');v.className='arena-layer';
+ const styles=['mountains','factory','lava','space','factory','space'];v.classList.add(styles[(session.level-1)%styles.length]);
+ const wallStyles=['wall-plain','wall-brick','wall-spikes','wall-concrete','wall-fire','wall-spikes'];
+ const chosen=wallStyles[(session.level-1)%wallStyles.length];
+ ['wallLeft','wallRight','wallTop','wallBottom'].forEach(id=>{
+   const w=document.getElementById(id);
+   const side=id.replace('wall','').toLowerCase();
+   w.className='compactor-wall '+side+' '+chosen;
+ });
+ session.px=50;session.py=50;updateMathPlayerLook();positionMathPlayer();resetWalls();
+}
+function updateMathPlayerLook(){
+ const p=document.getElementById('mathPlayer'); if(!p)return;
+ const h=save.hero||{};
+ const skin=document.getElementById('skin')?.value||h.skin||'#f1b77d';
+ const hair=document.getElementById('hair')?.value||h.hair||'#38251d';
+ const shirt=document.getElementById('shirt')?.value||h.shirt||'#46e8ff';
+ const pants=document.getElementById('pants')?.value||h.pants||'#33445f';
+ const bottom=document.getElementById('bottomStyle')?.value||h.bottomStyle||'pants';
+ const acc=document.getElementById('accessory')?.value||h.accessory||'none';
+ p.style.setProperty('--skin',skin);p.style.setProperty('--hair',hair);p.style.setProperty('--shirt',shirt);p.style.setProperty('--pants',pants);
+ p.className='math-player '+(bottom==='shorts'?'shorts ':'')+(acc!=='none'?'acc-'+acc:'');
+ const hs=document.getElementById('hairStyle')?.value||h.hairStyle||'short';
+ const ph=p.querySelector('.p-hair');
+ if(hs==='bald') ph.style.display='none';
+ else{
+   ph.style.display='block'; ph.style.clipPath='none'; ph.style.height='16px'; ph.style.top='-1px';
+   if(hs==='spiked'){ph.style.clipPath='polygon(0 75%,12% 35%,24% 58%,38% 0,50% 55%,65% 4%,77% 59%,100% 30%,95% 100%)';ph.style.height='22px';ph.style.top='-7px'}
+   if(hs==='buzzed'){ph.style.height='9px';ph.style.top='3px'}
+   if(hs==='messy'){ph.style.clipPath='polygon(0 70%,10% 30%,22% 56%,36% 5%,49% 50%,61% 13%,73% 57%,88% 20%,100% 67%,94% 100%)';ph.style.height='21px';ph.style.top='-5px'}
+   if(hs==='long'){ph.style.height='32px';ph.style.top='-1px'}
+ }
+}
+function positionMathPlayer(){
+ const p=document.getElementById('mathPlayer'); if(!p)return;
+ p.style.left=session.px+'%';p.style.top=session.py+'%';
+}
+function resetWalls(){
+ document.getElementById('wallLeft').style.left='-48%';
+ document.getElementById('wallRight').style.right='-48%';
+ document.getElementById('wallTop').style.top='-48%';
+ document.getElementById('wallBottom').style.bottom='-48%';
+}
+function wallInsetPct(){
+ return Math.max(0,Math.min(45,(1-session.timeLeft/session.maxTime)*45));
+}
+function updateWalls(){
+ const pct=Math.max(0,Math.min(1,1-session.timeLeft/session.maxTime));
+ const start=-48,end=-3,pos=start+(end-start)*pct;
+ document.getElementById('wallLeft').style.left=pos+'%';
+ document.getElementById('wallRight').style.right=pos+'%';
+ document.getElementById('wallTop').style.top=pos+'%';
+ document.getElementById('wallBottom').style.bottom=pos+'%';
+ const inset=wallInsetPct()+5;
+ session.px=Math.max(inset,Math.min(100-inset,session.px));
+ session.py=Math.max(inset,Math.min(100-inset,session.py));
+ positionMathPlayer();
+}
+
+// ===== Automatic speech-to-answer =====
+let speechRecognition=null;
+let speechListening=false;
+let speechShouldListen=false;
+let speechRestartTimer=null;
+let speechLastSubmitAt=0;
+
+function parseSpokenNumber(text){
+  if(text===undefined||text===null)return null;
+
+  let raw=String(text).toLowerCase().trim()
+    .replace(/[-,]/g,' ')
+    .replace(/\band\b/g,' ')
+    .replace(/\s+/g,' ');
+
+  // Direct numeric speech such as "42" or "negative 3".
+  let direct=raw.match(/-?\d+/);
+  if(direct && direct[0]===raw.replace(/\s/g,'')){
+    const n=Number(direct[0]);
+    return Number.isFinite(n)?n:null;
+  }
+
+  const small={
+    zero:0,oh:0,
+    one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,
+    ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,
+    sixteen:16,seventeen:17,eighteen:18,nineteen:19
+  };
+  const tens={twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+
+  let negative=false;
+  if(raw.startsWith('negative ')){
+    negative=true;
+    raw=raw.slice(9).trim();
+  }else if(raw.startsWith('minus ')){
+    negative=true;
+    raw=raw.slice(6).trim();
+  }
+
+  if(raw in small)return negative?-small[raw]:small[raw];
+  if(raw in tens)return negative?-tens[raw]:tens[raw];
+
+  let total=0,current=0,recognized=false;
+  for(const word of raw.split(' ')){
+    if(word in small){current+=small[word];recognized=true;continue}
+    if(word in tens){current+=tens[word];recognized=true;continue}
+    if(word==='hundred'){current=(current||1)*100;recognized=true;continue}
+    if(word==='thousand'){total+=(current||1)*1000;current=0;recognized=true;continue}
+    // Ignore common recognition filler.
+    if(word==='answer'||word==='is'||word==='equals'||word==='equal'||word==='to')continue;
+    // Unknown word means don't risk auto-submitting.
+    return null;
+  }
+
+  if(!recognized)return null;
+  const value=total+current;
+  return negative?-value:value;
+}
+
+function setVoiceStatus(text,state=''){
+  const box=document.getElementById('voiceStatus');
+  const label=document.getElementById('voiceStatusText');
+  if(!box||!label)return;
+  box.className='voice-status'+(state?' '+state:'');
+  label.textContent=text;
+}
+
+function initSpeechRecognition(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    setVoiceStatus('Voice answer unavailable on this browser','unsupported');
+    return false;
+  }
+
+  speechRecognition=new SR();
+  speechRecognition.lang='en-US';
+  speechRecognition.continuous=false;
+  speechRecognition.interimResults=false;
+  speechRecognition.maxAlternatives=3;
+
+  speechRecognition.onstart=()=>{
+    speechListening=true;
+    setVoiceStatus('Listening for your answer…','listening');
+  };
+
+  speechRecognition.onresult=(event)=>{
+    if(!speechShouldListen || !session || !session.current)return;
+
+    let chosen=null;
+    const results=event.results[event.results.length-1];
+    for(let i=0;i<results.length;i++){
+      const n=parseSpokenNumber(results[i].transcript);
+      if(n!==null){chosen=n;break}
+    }
+
+    if(chosen===null){
+      setVoiceStatus('Say just the number','');
+      return;
+    }
+
+    const now=Date.now();
+    if(now-speechLastSubmitAt<900)return;
+    speechLastSubmitAt=now;
+
+    const input=document.getElementById('answerInput');
+    if(input)input.value=String(chosen);
+
+    // Stop first so the next question can restart cleanly.
+    speechShouldListen=false;
+    try{speechRecognition.stop()}catch(e){}
+    setVoiceStatus(`Heard: ${chosen}`,'');
+    setTimeout(()=>{
+      if(document.getElementById('answerInput')?.value!=='') submitAnswer();
+    },180);
+  };
+
+  speechRecognition.onerror=(event)=>{
+    speechListening=false;
+
+    if(event.error==='not-allowed'||event.error==='service-not-allowed'){
+      speechShouldListen=false;
+      setVoiceStatus('Microphone permission needed','unsupported');
+      return;
+    }
+
+    if(event.error==='audio-capture'){
+      speechShouldListen=false;
+      setVoiceStatus('Microphone unavailable','unsupported');
+      return;
+    }
+
+    // "no-speech" is normal in a classroom; just restart while question is active.
+    if(speechShouldListen){
+      setVoiceStatus('Listening…','listening');
+      clearTimeout(speechRestartTimer);
+      speechRestartTimer=setTimeout(startVoiceForQuestion,250);
+    }
+  };
+
+  speechRecognition.onend=()=>{
+    speechListening=false;
+    if(speechShouldListen){
+      clearTimeout(speechRestartTimer);
+      speechRestartTimer=setTimeout(startVoiceForQuestion,180);
+    }
+  };
+
+  return true;
+}
+
+function startVoiceForQuestion(){
+  if(!speechRecognition){
+    if(!initSpeechRecognition())return;
+  }
+  if(!session || !session.current)return;
+
+  speechShouldListen=true;
+
+  if(speechListening)return;
+  try{
+    speechRecognition.start();
+  }catch(e){
+    clearTimeout(speechRestartTimer);
+    speechRestartTimer=setTimeout(startVoiceForQuestion,300);
+  }
+}
+
+function stopVoiceAnswer(){
+  speechShouldListen=false;
+  clearTimeout(speechRestartTimer);
+  if(speechRecognition){
+    try{speechRecognition.stop()}catch(e){}
+  }
+  setVoiceStatus('Voice answer ready','');
+}
+
+function nextQuestion(){
+ clearInterval(session.timer);
+ if(session.q>=session.total){finishMath();return}
+ const m=MODES[session.mode],op=m.ops[rand(0,m.ops.length-1)];
+ session.current=problemFor(op,session.level);
+ session.maxTime=({1:11.0,2:8.5,3:7.0}[session.level]||11.0);
+ if(save.powerups[session.mode]) session.maxTime+=2.0;
+ session.timeLeft=session.maxTime;resetWalls();
+ document.getElementById('problem').textContent=`${session.current.a} ${session.current.op} ${session.current.b}`;
+ document.getElementById('answerInput').value='';document.getElementById('feedback').textContent='';
+ document.getElementById('difficultyLabel').textContent=DIFF_NAMES[session.level]+(save.powerups[session.mode]?' • 🛡️ TIME SHIELD +2s':'');
+ updateHud();updateTimer();document.getElementById('answerInput').focus();
+
+ // Automatically begin listening for a spoken numeric answer.
+ // Browsers may require microphone permission on the first use.
+ setTimeout(startVoiceForQuestion,220);
+
+ session.timer=setInterval(()=>{session.timeLeft-=.1;updateTimer();if(session.timeLeft<=0){clearInterval(session.timer);stopVoiceAnswer();gradeAnswer(null,true)}},100);
+}
+function updateTimer(){document.getElementById('timerFill').style.width=Math.max(0,session.timeLeft/session.maxTime*100)+'%';updateWalls()}
+function updateHud(){
+ document.getElementById('hudMode').textContent=MODES[session.mode].name;document.getElementById('hudLevel').textContent=session.level;
+ document.getElementById('hudScore').textContent=session.score;document.getElementById('hudCorrect').textContent=`${session.correct}/${session.q}`;
+ document.getElementById('hudStreak').textContent=session.streak;document.getElementById('questionProgress').style.width=(session.q/session.total*100)+'%';
+}
+function submitAnswer(){const v=document.getElementById('answerInput').value;if(v==='')return;clearInterval(session.timer);stopVoiceAnswer();gradeAnswer(Number(v),false)}
+function gradeAnswer(v,timedOut){
+ const good=v===session.current.ans;session.q++;
+ const f=document.getElementById('feedback');
+ if(good){session.correct++;session.streak++;let pts=100+Math.round(session.timeLeft*12)+Math.min(200,session.streak*20)+session.level*25;session.score+=pts;f.className='feedback correct';f.textContent=`CORRECT! +${pts}`}
+ else{session.streak=0;f.className='feedback wrong';f.textContent=timedOut?`TIME! Answer: ${session.current.ans}`:`Not quite — answer: ${session.current.ans}`}
+ updateHud();setTimeout(nextQuestion,650);
+}
+function finishMath(){
+ clearInterval(session.timer);
+ stopVoiceAnswer();
+ const acc=Math.round(session.correct/session.total*100);
+ const k=session.mode;
+ const m=MODES[k];
+
+ save.best[k]=Math.max(save.best[k]||0,session.score);
+ save.proficiency[k]=Math.max(save.proficiency[k]||0,acc);
+
+ let secretJustUnlocked=false;
+ let categoryJustUnlocked='';
+
+ // 90%+ is still required to progress from Level 1 -> 2 -> 3.
+ if(acc>=90 && session.level<3){
+   save.maxDifficulty[k]=Math.max(save.maxDifficulty[k]||1,session.level+1);
+ }
+
+ // Completing Level 3 is what unlocks that category's Secret Level.
+ if(session.level===3){
+   const wasComplete=!!save.level3Completed[k];
+   save.level3Completed[k]=true;
+
+   if(!save.secretUnlocked[k]) secretJustUnlocked=true;
+   save.secretUnlocked[k]=true;
+   save.bonusUnlocked[k]=true;
+   save.unlockedWeapons[k]=true;
+
+   // Check whether completing this category unlocks a new combined category.
+   if(!wasComplete){
+     if((k==='add'||k==='sub') && save.level3Completed.add && save.level3Completed.sub){
+       categoryJustUnlocked='Addition + Subtraction';
+     }
+     if((k==='mul'||k==='div') && save.level3Completed.mul && save.level3Completed.div){
+       categoryJustUnlocked='Multiplication + Division';
+     }
+     if((k==='addsub'||k==='muldiv') && save.level3Completed.addsub && save.level3Completed.muldiv){
+       categoryJustUnlocked='EVERYTHING';
+     }
+   }
+ }
+
+ persist();
+
+ document.getElementById('resultTitle').textContent=acc>=90?'LEVEL PASSED!':'Level Complete';
+ document.getElementById('stars').textContent=acc>=90?'★★★':acc>=75?'★★☆':acc>=60?'★☆☆':'☆☆☆';
+ document.getElementById('accuracyText').textContent=`Accuracy: ${acc}%`;
+
+ if(session.level===3){
+   document.getElementById('resultSummary').textContent=
+     `You completed Level 3 in ${m.name}. Its Secret Level is now unlocked.`;
+ } else if(acc>=90){
+   document.getElementById('resultSummary').textContent=
+     `Great job! Level ${session.level+1} is now unlocked for ${m.name}.`;
+ } else {
+   document.getElementById('resultSummary').textContent=
+     `Score 90% or better to unlock the next numbered level.`;
+ }
+
+ let unlockHtml='';
+
+ if(secretJustUnlocked){
+   unlockHtml+=`
+     <div class="panel" style="margin:12px 0;border-color:${m.color}">
+       <strong class="unlock">🔓 ${m.name.toUpperCase()} SECRET LEVEL UNLOCKED!</strong>
+       <div class="tag" style="margin-top:6px">
+         Return to Level Select to play the new Secret Level.
+       </div>
+     </div>`;
+ }
+
+ if(categoryJustUnlocked){
+   unlockHtml+=`
+     <div class="panel" style="margin:12px 0;border-color:#ffd34e">
+       <strong class="unlock">⭐ NEW CATEGORY UNLOCKED!</strong>
+       <div class="tag" style="margin-top:6px">
+         ${categoryJustUnlocked} is now available on the Level Select screen.
+       </div>
+     </div>`;
+ }
+
+ document.getElementById('unlockMessage').innerHTML=unlockHtml;
+
+ document.getElementById('rPlayer').textContent=save.hero.name;
+ document.getElementById('rMode').textContent=m.name;
+ document.getElementById('rDiff').textContent=`Level ${session.level}`;
+ document.getElementById('rScore').textContent=session.score;
+ document.getElementById('rAcc').textContent=acc+'%';
+ document.getElementById('rBest').textContent=save.best[k];
+
+ showScreen('results');
+}
+function endMathEarly(){if(confirm('Quit this level?')){clearInterval(session.timer);showModes()}}
+function replayMode(){startMath(session.mode,session.level)}
+document.getElementById('answerInput').addEventListener('keydown',e=>{if(e.key==='Enter')submitAnswer()});
+
+
+let mathKeys={};
+function moveMathPlayer(){
+ if(document.getElementById('math').classList.contains('active')){
+   let dx=(mathKeys.ArrowRight||mathKeys.d?1:0)-(mathKeys.ArrowLeft||mathKeys.a?1:0);
+   let dy=(mathKeys.ArrowDown||mathKeys.s?1:0)-(mathKeys.ArrowUp||mathKeys.w?1:0);
+   if(dx||dy){
+     const len=Math.hypot(dx,dy)||1, speed=.55;
+     session.px+=dx/len*speed;session.py+=dy/len*speed;
+     const inset=wallInsetPct()+5;
+     session.px=Math.max(inset,Math.min(100-inset,session.px));
+     session.py=Math.max(inset,Math.min(100-inset,session.py));
+     positionMathPlayer();
+   }
+ }
+ requestAnimationFrame(moveMathPlayer);
+}
+requestAnimationFrame(moveMathPlayer);
+
+window.addEventListener('keydown',e=>{
+ if(document.getElementById('math').classList.contains('active')){
+   mathKeys[e.key]=true;
+   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();
+ }
+});
+window.addEventListener('keyup',e=>{mathKeys[e.key]=false});
+
+document.querySelectorAll('[data-math-key]').forEach(b=>{
+ const k=b.dataset.mathKey;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();mathKeys[k]=true});
+ ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>mathKeys[k]=false));
+});
+
+const WEAPON_STATS={
+ add:{damage:34,rate:380,type:'melee'},sub:{damage:24,rate:430,type:'magic'},mul:{damage:70,rate:850,type:'rocket'},
+ div:{damage:11,rate:95,type:'flame'},addsub:{damage:42,rate:300,type:'blade'},muldiv:{damage:55,rate:500,type:'plasma'},all:{damage:9999,rate:4500,type:'ultimate'}
+};
+function openSecretFor(k){
+ if(!save.secretUnlocked[k])return;
+ selectedWeapon=k;
+ renderArmory();
+ showScreen('armory');
+ document.getElementById('combatTitle').textContent=MODES[k].name+' Secret Level';
+}
+function renderArmory(){
+ const list=document.getElementById('weaponList');list.innerHTML='';
+ let owned=0;
+ Object.entries(MODES).forEach(([k,m])=>{
+  const on=!!save.secretUnlocked[k];
+  if(on)owned++;
+  const d=document.createElement('div');
+  d.className='weapon '+(on?'':'locked');
+  d.innerHTML=`<strong>${m.weaponIcon} ${m.weapon}</strong><div class="tag">${m.name}</div><div>${on?'UNLOCKED':'Locked'}</div>`;
+  list.appendChild(d);
+ });
+ document.getElementById('arenaLocked').classList.toggle('hidden',owned>0);
+ document.getElementById('combatArea').classList.toggle('hidden',owned===0);
+ if(owned>0){renderCombatWeaponButtons();drawIdle()}
+}
+function availableWeapons(){return Object.keys(MODES).filter(k=>save.secretUnlocked[k])}
+let selectedWeapon='add';
+function renderCombatWeaponButtons(){
+ const keysAvail=availableWeapons();if(!keysAvail.includes(selectedWeapon))selectedWeapon=keysAvail[0];
+ const box=document.getElementById('combatWeaponButtons');box.innerHTML='';
+ keysAvail.forEach((k,i)=>{
+  const m=MODES[k],b=document.createElement('button');b.className='btn small '+(k===selectedWeapon?'gold':'');b.style.width='100%';b.style.marginBottom='6px';
+  b.textContent=`${i+1}: ${m.weaponIcon} ${m.weapon}`;b.onclick=()=>{selectedWeapon=k;renderCombatWeaponButtons()};box.appendChild(b);
+ });
+}
+function startCombat(){
+ const c=document.getElementById('combatCanvas');
+ combat={ctx:c.getContext('2d'),player:{x:425,y:280,r:18,hp:100,max:100,speed:5.6},enemies:[],shots:[],particles:[],score:0,wave:1,maxWave:5,lastAttack:0,running:true,boss:null};
+ spawnWave();requestAnimationFrame(combatLoop);
+}
+function spawnWave(){
+ if(!combat)return;
+ combat.enemies=[];
+
+ const count=3+combat.wave*2;
+ for(let i=0;i<count;i++){
+  let side=rand(0,3),
+      x=side%2?rand(0,850):(side===0?-20:870),
+      y=side%2?(side===1?-20:580):rand(0,560);
+
+  const hp=38+combat.wave*12;
+  combat.enemies.push({
+    x,y,r:13+rand(0,7),
+    hp,max:hp,
+    speed:0.62+combat.wave*.055,
+    hit:0
+  });
+ }
+
+ // Wave 3 = mini boss, Wave 5 = final boss.
+ if(combat.wave===3 || combat.wave===5){
+   const finalBoss=combat.wave===5;
+   const hp=finalBoss?650:380;
+   combat.enemies.push({
+     x:80,y:80,
+     r:finalBoss?40:32,
+     hp,max:hp,
+     speed:finalBoss?.58:.48,
+     boss:true,
+     finalBoss,
+     hit:0
+   });
+ }
+
+ document.getElementById('combatTitle').textContent=
+   MODES[selectedWeapon].name+' Secret • Wave '+combat.wave+' / '+combat.maxWave;
+}
+
+
+function bindHoldButton(el,key){
+ if(!el)return;
+ const down=e=>{e.preventDefault();keys[key]=true;};
+ const up=e=>{e.preventDefault();keys[key]=false;};
+ ['pointerdown','touchstart'].forEach(ev=>el.addEventListener(ev,down,{passive:false}));
+ ['pointerup','pointercancel','pointerleave','touchend','touchcancel'].forEach(ev=>el.addEventListener(ev,up,{passive:false}));
+}
+
+function canvasPointFromEvent(e){
+ const c=document.getElementById('combatCanvas');
+ const r=c.getBoundingClientRect();
+ const t=e.touches&&e.touches[0]?e.touches[0]:(e.changedTouches&&e.changedTouches[0]?e.changedTouches[0]:e);
+ return {
+   x:(t.clientX-r.left)*(c.width/r.width),
+   y:(t.clientY-r.top)*(c.height/r.height)
+ };
+}
+
+function attack(){
+ if(!combat||!combat.running)return;
+
+ const now=performance.now();
+ const s=WEAPON_STATS[selectedWeapon];
+ if(now-combat.lastAttack<s.rate)return;
+ combat.lastAttack=now;
+
+ const p=combat.player;
+ const dx=aim.x-p.x,dy=aim.y-p.y;
+ const baseAngle=Math.atan2(dy,dx);
+
+ function angleDiff(a,b){
+   let d=a-b;
+   while(d>Math.PI)d-=Math.PI*2;
+   while(d<-Math.PI)d+=Math.PI*2;
+   return Math.abs(d);
+ }
+
+ function fireShot(angle,speed,radius,damage,life,type){
+   combat.shots.push({
+     x:p.x,y:p.y,
+     vx:Math.cos(angle)*speed,
+     vy:Math.sin(angle)*speed,
+     r:radius,damage,life,type
+   });
+ }
+
+ if(s.type==='melee'){
+   // Sword: a broad forward slash that can hit enemies across a wide arc.
+   combat.enemies.forEach(e=>{
+     const dist=Math.hypot(e.x-p.x,e.y-p.y);
+     const ang=Math.atan2(e.y-p.y,e.x-p.x);
+     if(dist<105 && angleDiff(ang,baseAngle)<1.35){
+       e.hp-=s.damage;e.hit=5;
+     }
+   });
+   combat.particles.push({x:p.x,y:p.y,life:10,slash:true,angle:baseAngle});
+ }
+
+ else if(s.type==='blade'){
+   // Twin Blades: slash forward AND backward at the same time.
+   combat.enemies.forEach(e=>{
+     const dist=Math.hypot(e.x-p.x,e.y-p.y);
+     const ang=Math.atan2(e.y-p.y,e.x-p.x);
+     if(dist<110 && (angleDiff(ang,baseAngle)<1.15 || angleDiff(ang,baseAngle+Math.PI)<1.15)){
+       e.hp-=s.damage;e.hit=5;
+     }
+   });
+   combat.particles.push({x:p.x,y:p.y,life:10,slash:true,angle:baseAngle,twin:true});
+ }
+
+ else if(s.type==='ultimate'){
+   combat.enemies.forEach(e=>e.hp=0);
+   combat.particles.push({x:p.x,y:p.y,life:45,ultimate:true});
+ }
+
+ else if(s.type==='magic'){
+   // Magic staff: three-way spread.
+   [-0.24,0,0.24].forEach(off=>fireShot(baseAngle+off,7.5,6,s.damage,110,'magic'));
+ }
+
+ else if(s.type==='rocket'){
+   // Bazooka: rockets fan outward in three directions.
+   [-0.16,0,0.16].forEach(off=>fireShot(baseAngle+off,5.8,8,s.damage,115,'rocket'));
+ }
+
+ else if(s.type==='flame'){
+   // Flamethrower: a broad cone of fire.
+   [-0.48,-0.32,-0.16,0,0.16,0.32,0.48].forEach(off=>{
+     fireShot(baseAngle+off+(Math.random()-.5)*0.08,8.8,5,s.damage,34,'flame');
+   });
+ }
+
+ else if(s.type==='plasma'){
+   // Plasma cannon: five-direction energy fan.
+   [-0.32,-0.16,0,0.16,0.32].forEach(off=>fireShot(baseAngle+off,8.2,6,s.damage,115,'plasma'));
+ }
+}
+function combatLoop(){
+ if(!combat||!combat.running)return;
+ updateCombat();drawCombat();requestAnimationFrame(combatLoop);
+}
+
+function winSecretLevel(){
+ if(!combat||!combat.running)return;
+ combat.running=false;
+
+ save.combatBest=Math.max(save.combatBest||0,combat.score);
+
+ const firstWin=!save.powerups[selectedWeapon];
+ save.powerups[selectedWeapon]=true;
+ persist();
+
+ const mode=MODES[selectedWeapon];
+ setTimeout(()=>{
+   alert(
+     `SECRET LEVEL BEATEN!\n\n`+
+     `${mode.name} cleared!\n`+
+     `Power-Up Earned: TIME SHIELD\n`+
+     `Regular ${mode.name} Math Compactor levels now get +2 seconds per question.`+
+     (firstWin?``:`\n\nYou already owned this power-up, so your best score was updated.`)
+   );
+   renderModes();
+ },80);
+}
+
+function updateCombat(){
+ const p=combat.player;
+ let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
+ if(dx||dy){let l=Math.hypot(dx,dy);p.x+=dx/l*p.speed;p.y+=dy/l*p.speed}
+ p.x=Math.max(p.r,Math.min(850-p.r,p.x));p.y=Math.max(p.r,Math.min(560-p.r,p.y));
+ if(keys[' ']||keys.Space)attack();
+ combat.shots.forEach(s=>{s.x+=s.vx;s.y+=s.vy;s.life--;combat.enemies.forEach(e=>{if(s.life>0&&Math.hypot(s.x-e.x,s.y-e.y)<s.r+e.r){e.hp-=s.damage;e.hit=4;s.life=0}})});
+ combat.shots=combat.shots.filter(s=>s.life>0&&s.x>-20&&s.x<870&&s.y>-20&&s.y<580);
+ combat.enemies.forEach(e=>{
+  let ax=p.x-e.x,ay=p.y-e.y,l=Math.hypot(ax,ay)||1;e.x+=ax/l*e.speed;e.y+=ay/l*e.speed;if(e.hit)e.hit--;
+  if(l<e.r+p.r){p.hp-=e.boss?.45:.18;e.x-=ax/l*4;e.y-=ay/l*4}
+ });
+ let dead=combat.enemies.filter(e=>e.hp<=0);dead.forEach(e=>combat.score+=e.boss?1000:100);combat.enemies=combat.enemies.filter(e=>e.hp>0);
+ combat.particles.forEach(x=>x.life--);combat.particles=combat.particles.filter(x=>x.life>0);
+ if(combat.enemies.length===0){
+   if(combat.wave>=combat.maxWave){
+     winSecretLevel();
+     return;
+   }
+   combat.wave++;
+   p.hp=Math.min(100,p.hp+25);
+   spawnWave();
+ }
+ if(p.hp<=0){combat.running=false;save.combatBest=Math.max(save.combatBest||0,combat.score);persist();setTimeout(()=>alert(`Secret Level Over!\nYou reached Wave ${combat.wave} of ${combat.maxWave}.\nCombat score: ${combat.score}\nBest: ${save.combatBest}\n\nBeat all 5 waves to earn the Time Shield power-up.`),50)}
+ document.getElementById('playerHp').textContent=Math.max(0,Math.round(p.hp));document.getElementById('enemyCount').textContent=combat.enemies.length;document.getElementById('combatScore').textContent=combat.score;
+}
+function drawIdle(){const c=document.getElementById('combatCanvas'),x=c.getContext('2d');x.fillStyle='#07151e';x.fillRect(0,0,c.width,c.height);x.fillStyle='#b7d8ee';x.font='bold 28px system-ui';x.textAlign='center';x.fillText('SECRET LEVEL',425,250);x.font='18px system-ui';x.fillText('Press Start / Restart Arena',425,285)}
+
+function drawCombatHero(ctx,p){
+ const h=save.hero||{};
+ ctx.save();
+ ctx.translate(p.x,p.y);
+
+ if(h.accessory==='cape'){
+   ctx.fillStyle='#9f1d38';
+   ctx.beginPath();ctx.moveTo(-17,-2);ctx.lineTo(17,-2);ctx.lineTo(22,27);ctx.lineTo(0,20);ctx.lineTo(-22,27);ctx.closePath();ctx.fill();
+ }
+
+ ctx.fillStyle=h.pants||'#33445f';
+ const legH=h.bottomStyle==='shorts'?9:18;
+ ctx.fillRect(-15,17,11,legH);
+ ctx.fillRect(4,17,11,legH);
+
+ ctx.fillStyle=h.shirt||'#46e8ff';
+ ctx.beginPath();
+ if(ctx.roundRect){ctx.roundRect(-19,-13,38,34,10)}else{ctx.rect(-19,-13,38,34)}
+ ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.stroke();
+
+ ctx.fillStyle=h.skin||'#f1b77d';
+ ctx.beginPath();ctx.arc(0,-27,14,0,Math.PI*2);ctx.fill();ctx.stroke();
+
+ if(h.hairStyle!=='bald'){
+   ctx.fillStyle=h.hair||'#38251d';
+   if(h.hairStyle==='spiked'){
+     ctx.beginPath();ctx.moveTo(-14,-31);ctx.lineTo(-10,-43);ctx.lineTo(-5,-35);ctx.lineTo(0,-46);ctx.lineTo(5,-35);ctx.lineTo(10,-43);ctx.lineTo(14,-31);ctx.lineTo(12,-24);ctx.lineTo(-12,-24);ctx.closePath();ctx.fill();
+   }else if(h.hairStyle==='buzzed'){
+     ctx.beginPath();ctx.arc(0,-31,12,Math.PI,0);ctx.lineTo(12,-27);ctx.lineTo(-12,-27);ctx.closePath();ctx.fill();
+   }else if(h.hairStyle==='messy'){
+     ctx.beginPath();ctx.moveTo(-14,-31);ctx.lineTo(-10,-41);ctx.lineTo(-4,-35);ctx.lineTo(1,-43);ctx.lineTo(6,-35);ctx.lineTo(11,-40);ctx.lineTo(14,-30);ctx.lineTo(11,-24);ctx.lineTo(-11,-24);ctx.closePath();ctx.fill();
+   }else if(h.hairStyle==='long'){
+     ctx.beginPath();ctx.arc(0,-31,14,Math.PI,0);ctx.lineTo(13,-13);ctx.lineTo(-13,-13);ctx.closePath();ctx.fill();
+   }else{
+     ctx.beginPath();ctx.arc(0,-32,13,Math.PI,0);ctx.lineTo(13,-27);ctx.lineTo(-13,-27);ctx.closePath();ctx.fill();
+   }
+ }
+
+ ctx.fillStyle='#111';
+ ctx.beginPath();ctx.arc(-5,-27,1.7,0,Math.PI*2);ctx.arc(5,-27,1.7,0,Math.PI*2);ctx.fill();
+
+ if(h.accessory==='visor'){
+   ctx.fillStyle='#65edff';ctx.fillRect(-10,-30,20,5);ctx.strokeRect(-10,-30,20,5);
+ }
+ if(h.accessory==='crown'){
+   ctx.fillStyle='#ffd84d';
+   ctx.beginPath();ctx.moveTo(-10,-42);ctx.lineTo(-7,-51);ctx.lineTo(-2,-45);ctx.lineTo(2,-53);ctx.lineTo(6,-45);ctx.lineTo(10,-51);ctx.lineTo(10,-41);ctx.lineTo(-10,-41);ctx.closePath();ctx.fill();
+ }
+
+ ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';
+ ctx.fillText(MODES[selectedWeapon].weaponIcon,25,-2);
+ ctx.restore();
+}
+
+function drawCombat(){
+ const x=combat.ctx,p=combat.player;x.fillStyle='#07151e';x.fillRect(0,0,850,560);
+ x.strokeStyle='#17384b';x.lineWidth=1;for(let i=0;i<850;i+=50){x.beginPath();x.moveTo(i,0);x.lineTo(i,560);x.stroke()}for(let i=0;i<560;i+=50){x.beginPath();x.moveTo(0,i);x.lineTo(850,i);x.stroke()}
+ combat.enemies.forEach(e=>{x.fillStyle=e.hit?'#fff':e.boss?'#b879ff':'#ff5775';x.beginPath();x.arc(e.x,e.y,e.r,0,Math.PI*2);x.fill();x.fillStyle='#121826';x.fillRect(e.x-e.r,e.y-e.r-10,e.r*2,5);x.fillStyle='#91ff6d';x.fillRect(e.x-e.r,e.y-e.r-10,e.r*2*Math.max(0,e.hp/e.max),5);if(e.boss){x.fillStyle='#fff';x.font='bold 12px system-ui';x.textAlign='center';x.fillText('GLITCH BOSS',e.x,e.y+4)}});
+ combat.shots.forEach(s=>{x.fillStyle=s.type==='flame'?'#ff9b42':s.type==='rocket'?'#ffd84d':s.type==='plasma'?'#46e8ff':'#b879ff';x.beginPath();x.arc(s.x,s.y,s.r,0,Math.PI*2);x.fill()});
+ combat.particles.forEach(q=>{
+  if(q.ultimate){
+    x.strokeStyle='#fff';x.lineWidth=8;x.globalAlpha=q.life/45;
+    x.beginPath();x.arc(q.x,q.y,(45-q.life)*14,0,Math.PI*2);x.stroke();x.globalAlpha=1;
+  }else if(q.slash){
+    x.save();x.translate(q.x,q.y);x.rotate(q.angle);
+    x.strokeStyle='#fff';x.lineWidth=8;x.globalAlpha=Math.max(0,q.life/10);
+    x.beginPath();x.arc(0,0,72,-1.05,1.05);x.stroke();
+    if(q.twin){x.beginPath();x.arc(0,0,72,Math.PI-1.05,Math.PI+1.05);x.stroke()}
+    x.restore();x.globalAlpha=1;
+  }
+ });
+ 
+ // Aim indicator: shows the exact direction weapons will attack.
+ const adx=aim.x-p.x,ady=aim.y-p.y,al=Math.hypot(adx,ady)||1;
+ x.strokeStyle='#ffffff88';x.lineWidth=2;
+ x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x+adx/al*42,p.y+ady/al*42);x.stroke();
+ drawCombatHero(x,p);
+}
+window.addEventListener('keydown',e=>{
+ keys[e.key]=true;keys[e.code]=true;
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+ const n=parseInt(e.key);if(n>=1){const a=availableWeapons();if(a[n-1]){selectedWeapon=a[n-1];renderCombatWeaponButtons()}}
+});
+window.addEventListener('keyup',e=>{keys[e.key]=false;keys[e.code]=false});
+const canvas=document.getElementById('combatCanvas');
+function setAim(e){const r=canvas.getBoundingClientRect(),sx=canvas.width/r.width,sy=canvas.height/r.height;const pt=e.touches?e.touches[0]:e;aim.x=(pt.clientX-r.left)*sx;aim.y=(pt.clientY-r.top)*sy}
+canvas.addEventListener('mousemove',setAim);canvas.addEventListener('mousedown',e=>{setAim(e);attack()});
+canvas.addEventListener('touchstart',e=>{e.preventDefault();setAim(e);attack()},{passive:false});canvas.addEventListener('touchmove',e=>{e.preventDefault();setAim(e)},{passive:false});
+document.getElementById('touchFire').addEventListener('pointerdown',attack);
+document.querySelectorAll('.touchpad [data-key]').forEach(b=>{
+ const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));
+});
+loadHeroUI();renderModes();
+
+window.addEventListener('orientationchange',()=>setTimeout(()=>window.scrollTo({top:window.scrollY,left:0}),120));
+window.addEventListener('resize',()=>{
+ const inp=document.activeElement;
+ if(inp && inp.id==='answerInput') setTimeout(()=>inp.scrollIntoView({block:'center',behavior:'smooth'}),100);
+});
+
+
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden) stopVoiceAnswer();
+});
+
+</script>
+</body>
+</html>
